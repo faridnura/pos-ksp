@@ -1,59 +1,73 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# POS KSP
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web penjualan, stok, dan pengadaan PT Kirana Semesta Pangan, dengan dua peran: **Admin** dan **Sales**.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Sales**
+- Dashboard target vs realisasi (mingguan dan bulanan)
+- Request Order, Warehouse, Varian Produk, Customer (checkbox produk)
+- Pembayaran, Target Sales, Retur Produk
+- Laporan: Faktur, Piutang Customer, Penjualan, Rekap
+- Profil dan pengaturan akun (foto, nama, email, kata sandi)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Setiap sales hanya melihat data miliknya sendiri.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Admin**
+- Verifikasi Sales (RO, pembayaran, retur)
+- Target Sales, Input Supplier, Rekap Sales
+- Fitur yang sudah ada sebelumnya
 
-## Learning Laravel
+## Kebutuhan
+- PHP ^8.3 dan Composer
+- Laravel ^13.17
+- Database: sqlite (lihat `.env`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Instalasi
 ```bash
-composer require laravel/boost --dev
+composer install
+cp .env.example .env      # lewati jika .env sudah ada
+php artisan key:generate  # hanya untuk instalasi baru
+php artisan migrate
+php artisan serve
+```
+Buka `http://127.0.0.1:8000/login`.
 
-php artisan boost:install
+## Data uji
+Hanya untuk database uji, jangan di produksi.
+```bash
+php artisan db:seed --class=PortalSalesSeeder
+```
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | admin@demo.test | rahasia123 |
+| Sales | sales1@demo.test | rahasia123 |
+| Sales | sales2@demo.test | rahasia123 |
+
+Hapus akun demo sebelum aplikasi dipakai sungguhan.
+
+## Alur kerja
+1. Sales membuat RO: warehouse, varian, customer, lalu baris pesanan.
+2. Admin membuat faktur, lalu di Verifikasi Sales mengisi nomor faktur dan surat jalan.
+3. Status dan surat jalan terlihat di sisi Sales.
+4. Pembayaran dan retur berstatus Menunggu sampai admin menyetujui atau menolak.
+
+## Struktur penting
+| Lokasi | Isi |
+|---|---|
+| `routes/portal.php` | Rute modul Sales, verifikasi, rekap, profil |
+| `app/Support/Portal.php` | Perhitungan sisa faktur dan capaian target |
+| `resources/views/posksp/` | Tampilan |
+| `database/migrations/`, `database/seeders/` | Struktur dan data awal |
+
+## Tampilan (Tailwind)
+CSS hasil build sudah tersedia. Build ulang hanya jika class diubah:
+```bash
+npm i -D tailwindcss @tailwindcss/cli
+npx @tailwindcss/cli -i resources/css/portal.tw.css -o public/posksp-assets/portal.css --minify
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# pos-ksp
+## Keterbatasan
+- Belum ada API JSON; integrasi lewat database bersama.
+- Perubahan status terlihat setelah halaman dimuat ulang.
+- Modul Sales masih perlu diuji sebelum dipakai di produksi.
